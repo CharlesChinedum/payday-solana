@@ -28,4 +28,17 @@ pub mod payday {
     ) -> Result<()> {
         handle_create_organization(ctx, organization_id)
     }
+
+    pub fn update_organization_status(
+        ctx: Context<UpdateOrganizationStatus>,
+        active: bool,
+    ) -> Result<()> {
+        handle_update_organization_status(ctx, active)
+    }
+
+    pub fn transfer_organization_authority(
+        ctx: Context<TransferOrganizationAuthority>,
+    ) -> Result<()> {
+        handle_transfer_organization_authority(ctx)
+    }
 }

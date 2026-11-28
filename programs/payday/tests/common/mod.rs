@@ -371,3 +371,36 @@ impl Env {
         (employer, organization)
     }
 }
+
+pub fn update_organization_status_ix(
+    authority: &Pubkey,
+    organization: Pubkey,
+    active: bool,
+) -> Instruction {
+    ix(
+        payday::accounts::UpdateOrganizationStatus {
+            authority: *authority,
+            organization,
+            event_authority: event_authority(),
+            program: payday::ID,
+        },
+        payday::instruction::UpdateOrganizationStatus { active },
+    )
+}
+
+pub fn transfer_organization_authority_ix(
+    authority: &Pubkey,
+    new_authority: &Pubkey,
+    organization: Pubkey,
+) -> Instruction {
+    ix(
+        payday::accounts::TransferOrganizationAuthority {
+            authority: *authority,
+            new_authority: *new_authority,
+            organization,
+            event_authority: event_authority(),
+            program: payday::ID,
+        },
+        payday::instruction::TransferOrganizationAuthority {},
+    )
+}
