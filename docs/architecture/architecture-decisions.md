@@ -4,8 +4,8 @@ Fixed decisions from the brief (§5) are not repeated here. This file records de
 
 ## ADR-0001 Toolchain pins — Accepted
 
-- Anchor 0.32.1 (`anchor-lang`, `anchor-spl`).
-- Agave / Solana CLI 2.3.13 for `cargo build-sbf` (platform-tools v1.48). The machine's active 2.1.21 cannot build current crates. `scripts/env.sh` puts 2.3.13 first on `PATH` without changing the global release.
+- Anchor CLI 0.32.1. `anchor-lang` and `anchor-spl` 0.32.x (0.32.3 in the lockfile). The `token_2022` feature of `anchor-spl` is enabled only for the IDL build, which needs it to compile, and is never used by program code.
+- Agave 2.3.13 `cargo build-sbf` with `--tools-version v1.54` (Rust 1.89). The default platform-tools for 2.1.21 (cargo 1.79) and for 2.3.13 (v1.48, cargo 1.84) cannot parse current crates, which need `edition2024`. `scripts/env.sh` puts 2.3.13 first on `PATH` without changing the global release.
 - SPL Token (classic) only. Token-2022 is out of scope (brief §5).
 - Node 24, pnpm 11, TypeScript strict.
 
