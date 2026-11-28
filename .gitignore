@@ -1,0 +1,34 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+target/
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+coverage/
+.turbo/
+
+# anchor
+.anchor/
+test-ledger/
+.yarn/
+
+# keys and secrets — never commit
+*.keypair.json
+*-keypair.json
+id.json
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# os / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
