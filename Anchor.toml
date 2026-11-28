@@ -1,0 +1,20 @@
+[toolchain]
+anchor_version = "0.32.1"
+package_manager = "pnpm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+payday = "5pgGKjLiJMAmp4LEKfSoHagmEsrxWtC3FqWxmN4pCrAi"
+
+[programs.devnet]
+payday = "5pgGKjLiJMAmp4LEKfSoHagmEsrxWtC3FqWxmN4pCrAi"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test -p payday"
