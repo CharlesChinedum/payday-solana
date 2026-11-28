@@ -29,9 +29,9 @@ On-chain amounts are `u64` base units (6 decimals), with `u128` intermediates an
 
 `V(t) = vest(A, S, E, min(t, effective_end))`, where `effective_end = min(E, tranche.cancelled_at?, stream.cancelled_at?)`. The original `(S, E)` sets the rate. Cancelling freezes accrual and never re-scales it. So `V` is monotonic and identical to the uncancelled schedule up to the cancellation instant. This is what "a cancellation must never erase compensation already earned" (brief §8.3) requires.
 
-## ADR-0006 Events via `emit_cpi!` — Proposed
+## ADR-0006 Events via `emit_cpi!` — Accepted
 
-Anchor `emit!` writes to program logs, which RPC truncates. `emit_cpi!` records the event as self-CPI instruction data in the transaction's inner instructions, which are not truncated. The cost is one extra account (`event_authority`) plus the program account, and a little compute, on each emitting instruction. The indexer decodes inner instructions. It is confirmed when the first emitting instruction lands (Phase 1).
+Anchor `emit!` writes to program logs, which RPC truncates. `emit_cpi!` records the event as self-CPI instruction data in the transaction's inner instructions, which are not truncated. The cost is one extra account (`event_authority`) plus the program account, and a little compute, on each emitting instruction. The indexer decodes inner instructions: `EVENT_IX_TAG_LE`, then the 8-byte event discriminator, then the Borsh body. Confirmed in Phase 1: `set_pause` tests decode `PlatformPauseChanged` this way from LiteSVM inner instructions.
 
 ## ADR-0007 IDs are sequenced on-chain — Accepted
 
