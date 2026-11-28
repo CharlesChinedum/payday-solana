@@ -1,0 +1,13 @@
+// Payday application database. A projection of chain state plus application metadata:
+// it is never the source of truth for balances (see docs/architecture). Models arrive in
+// Phase 10; money columns are integer base units, never floats.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}

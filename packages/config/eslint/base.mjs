@@ -9,6 +9,8 @@ export default tseslint.config(
   {
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+      // NestJS modules are decorated classes with no members.
+      "@typescript-eslint/no-extraneous-class": ["error", { allowWithDecorator: true }],
       "no-restricted-syntax": [
         "error",
         {
