@@ -8,3 +8,4 @@ Cargo.lock
 *.md
 apps/api/prisma/migrations
 packages/sdk/src/idl
+apps/api/src/generated

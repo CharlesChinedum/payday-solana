@@ -14,7 +14,10 @@ catalog:
   typescript-eslint: 8.74.0
   "@solana/kit": 8.6.0
 
-# Native build scripts that are not needed (Next falls back to WASM/JS implementations).
+# Install scripts. Prisma's fetch the schema engine used by `prisma migrate`; sharp and
+# unrs-resolver are not needed (Next falls back to WASM/JS implementations).
 allowBuilds:
+  "@prisma/engines": true
+  prisma: true
   sharp: false
   unrs-resolver: false
