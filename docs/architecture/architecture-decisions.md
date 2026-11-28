@@ -59,3 +59,11 @@ Decided by the project owner on 28 November 2026.
 - Funding comes from Circle's faucet (faucet.circle.com), which gives small amounts per request. Demo tranches are sized to fit. There is no in-app faucet.
 - Local and LiteSVM tests create their own 6-decimal mint. The program checks against whatever `PlatformConfig.usdc_mint` holds, never against a hard-coded address.
 - The mint has a freeze authority held by Circle, as mainnet USDC does. The issuer can freeze the vault or an employee's token account. The program cannot prevent this, so it is recorded as an issuer risk in the threat model.
+
+## ADR-0010 Ownership transfer needs both signatures — Accepted
+
+`transfer_organization_authority` requires the current authority **and** the new authority to sign the same transaction. A single-signer transfer to a mistyped or unowned key would make every unearned balance in the vault unrecoverable, because only the authority can refund. Requiring both signatures rules that out with no extra on-chain state. A two-step propose-and-accept flow would need a `pending_authority` field. A multisig or PDA can still become the authority by signing through its own execution path. Employees are unaffected either way: withdrawals never need the authority.
+
+## ADR-0011 Initialisation gated by the program's upgrade authority — Accepted
+
+`initialize_platform` reads the program's `ProgramData` account and requires the signer to be its `upgrade_authority_address`. Without this, anyone watching the deployment could initialise first and pin a mint of their choice (threat T-19). The `platform_config` PDA makes initialisation one-shot.
