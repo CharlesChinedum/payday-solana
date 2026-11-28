@@ -1,0 +1,6 @@
+# Host toolchain: unit tests, clippy, rustfmt and the Anchor IDL build.
+# On-chain builds use Solana platform-tools (see scripts/program.sh).
+[toolchain]
+channel = "1.91.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
