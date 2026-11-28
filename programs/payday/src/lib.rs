@@ -21,4 +21,11 @@ pub mod payday {
     pub fn set_pause(ctx: Context<SetPause>, paused: bool) -> Result<()> {
         handle_set_pause(ctx, paused)
     }
+
+    pub fn create_organization(
+        ctx: Context<CreateOrganization>,
+        organization_id: u64,
+    ) -> Result<()> {
+        handle_create_organization(ctx, organization_id)
+    }
 }

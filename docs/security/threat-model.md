@@ -52,11 +52,12 @@ Written on 28 November 2026, before any financial instruction exists. Each threa
 | T-16 | Employer recovers earned pay | The only employer outflow is a refund, capped at `U(t_eff)` | Brief §8.4 example, plus property tests | Phase 5 |
 | T-17 | Employee takes unearned pay | `amount ≤ V(now) − W`, and `amount > 0` | Over-withdraw by one base unit rejected | Phase 4 |
 | T-18 | Account re-initialisation or revival | Only Anchor `init`, with no `init_if_needed` on program accounts. No account closure in the MVP | Second `create_*` with the same seeds fails | Phase 1–3 |
-| T-19 | Front-running `initialize_platform` after deploy | Only the program's upgrade authority, read from its `ProgramData` account, can initialise. The PDA makes it one-shot | A non-upgrade-authority signer is rejected | Phase 1 |
+| T-19 | Front-running `initialize_platform` after deploy | Only the program's upgrade authority, read from its `ProgramData` account, can initialise. The PDA makes it one-shot | A non-upgrade-authority signer is rejected | **Done** |
 | T-20 | Platform authority overreach | The platform authority can only toggle `paused`. Pause never blocks withdrawals, cancels or refunds (ADR-0008). The mint and token program cannot change after initialisation | Withdraw and refund still succeed while paused | Phase 1, 4, 5 |
 | T-21 | Organisation lost through a mistyped new owner | `transfer_organization_authority` requires the new authority to sign too (ADR-0010) | A transfer without the new owner's signature is rejected | Phase 1 |
-| T-22 | Organisation ID squatting | The organisation PDA is seeded by the creator, so one creator cannot take another's IDs | Two creators using the same ID both succeed | Phase 1 |
+| T-22 | Organisation ID squatting | The organisation PDA is seeded by the creator, so one creator cannot take another's IDs | Two creators using the same ID both succeed | **Done** |
 | T-23 | Spam streams in an employee's list | Rent is paid by the employer creating them. Clients show only funded streams from organisations the employee recognises; the indexer flags unknown organisations | UI and indexer filtering | Phase 9–10 |
+| T-26 | Front-running the vault ATA to block an organisation ID (anyone can create an ATA for any owner) | The vault uses `init_if_needed`. That is safe for an ATA: its address fixes owner and mint, and only the PDA owner could ever set a delegate or close authority. Program accounts stay plain `init` | `a_front_run_vault_does_not_block_the_organization` (mutation-checked) | **Done** |
 | T-24 | Issuer freezes the vault or an employee's token account | Not preventable by the program. Documented. Withdrawals fail visibly rather than silently | — | Known limitation |
 | T-25 | A malicious upgrade replaces the program | The upgrade authority is total trust. Devnet: the deployer. Mainnet: a multisig with a timelock, and verifiable builds | — | Known limitation |
 

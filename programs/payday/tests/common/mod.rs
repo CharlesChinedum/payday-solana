@@ -306,3 +306,68 @@ impl Env {
         env
     }
 }
+
+pub fn organization_pda(creator: &Pubkey, organization_id: u64) -> Pubkey {
+    Pubkey::find_program_address(
+        &[
+            ORGANIZATION_SEED,
+            creator.as_ref(),
+            &organization_id.to_le_bytes(),
+        ],
+        &payday::ID,
+    )
+    .0
+}
+
+pub fn vault_authority_pda(organization: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[VAULT_AUTHORITY_SEED, organization.as_ref()], &payday::ID).0
+}
+
+pub fn vault_address(organization: &Pubkey, mint: &Pubkey) -> Pubkey {
+    get_associated_token_address(&vault_authority_pda(organization), mint)
+}
+
+/// `create_organization` with every account derived the canonical way; tests override fields
+/// on the returned accounts struct to probe substitutions.
+pub fn create_organization_accounts(
+    authority: &Pubkey,
+    organization_id: u64,
+    mint: Pubkey,
+) -> payday::accounts::CreateOrganization {
+    let organization = organization_pda(authority, organization_id);
+    payday::accounts::CreateOrganization {
+        authority: *authority,
+        platform_config: platform_config_pda(),
+        organization,
+        vault_authority: vault_authority_pda(&organization),
+        vault: vault_address(&organization, &mint),
+        usdc_mint: mint,
+        token_program: spl_token::ID,
+        associated_token_program: associated_token::ID,
+        system_program: anchor_lang::system_program::ID,
+        event_authority: event_authority(),
+        program: payday::ID,
+    }
+}
+
+pub fn create_organization_ix(
+    authority: &Pubkey,
+    organization_id: u64,
+    mint: Pubkey,
+) -> Instruction {
+    ix(
+        create_organization_accounts(authority, organization_id, mint),
+        payday::instruction::CreateOrganization { organization_id },
+    )
+}
+
+impl Env {
+    /// Creates organisation `organization_id` for a new funded employer; returns (employer, org).
+    pub fn create_organization(&mut self, organization_id: u64) -> (Keypair, Pubkey) {
+        let employer = self.funded_keypair();
+        let ix = create_organization_ix(&employer.pubkey(), organization_id, self.usdc_mint);
+        self.send(&[ix], &[&employer]).expect("create_organization");
+        let organization = organization_pda(&employer.pubkey(), organization_id);
+        (employer, organization)
+    }
+}
