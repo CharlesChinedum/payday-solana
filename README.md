@@ -4,7 +4,7 @@
 
 Organisations fund compensation streams in USDC. Employees watch their earnings accrue and withdraw what they have earned whenever they want. Employers keep control of everything not yet earned. The Solana program enforces both rules, not the app.
 
-> Status: Phase 0 complete (repository, toolchain, scaffolds, CI). No financial instructions yet. See [docs/implementation-status.md](docs/implementation-status.md).
+> Status: Phase 1 program instructions done (platform, organisations, vaults) and tested in LiteSVM. Nothing moves funds yet, and nothing is deployed to Devnet. See [docs/implementation-status.md](docs/implementation-status.md).
 
 ## Layout
 
