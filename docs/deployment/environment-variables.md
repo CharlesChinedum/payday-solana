@@ -23,7 +23,7 @@ Everything here ships to the browser. Never put a secret in a `NEXT_PUBLIC_*` va
 | `SOLANA_NETWORK` | **yes** | — | Cluster name |
 | `SOLANA_RPC_URL` | **yes** | — | RPC for indexing and transaction preparation |
 | `PAYDAY_PROGRAM_ID` | **yes** | — | Program address |
-| `USDC_MINT_ADDRESS` | **yes** | — | Settlement mint. Must equal `PlatformConfig.usdc_mint` on-chain |
+| `USDC_MINT_ADDRESS` | **yes** | — | Settlement mint. Must equal `PlatformConfig.usdc_mint` on-chain. Devnet: `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` (ADR-0009) |
 | `AUTH_SECRET` | **yes** | — | At least 32 characters. Signs sessions |
 | `WEB_ORIGIN` | no | `http://localhost:3000` | Only origin allowed by CORS |
 

@@ -20,14 +20,17 @@ Updated: 28 November 2026. A feature is only listed as complete when it has been
 
 `initialize_platform`, `set_pause`, `create_organization` (PDA, vault authority, USDC ATA vault), `update_organization_status` and `transfer_organization_authority`, each on its own branch, with LiteSVM instruction tests. The threat model (`docs/security/threat-model.md`) is written before the financial instructions.
 
+## Decided
+
+- Devnet settlement mint: Circle devnet USDC `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` (ADR-0009).
+
 ## Blocked
 
 None.
 
 ## Open decisions (need the owner)
 
-1. **Devnet settlement mint** (risk R7): Circle devnet USDC, or a Payday-controlled 6-decimal test mint with an in-app faucet. Needed before `initialize_platform` on Devnet, because the mint cannot be changed afterwards.
-2. **Remote repository**: push this rewrite to `charleschinedum/payday` (which holds the live NEAR version), or to a new repository. Until then CI has not run on GitHub.
+1. **Remote repository**: push this rewrite to `charleschinedum/payday` (which holds the live NEAR version), or to a new repository. Until then CI has not run on GitHub.
 
 ## Outstanding tests
 

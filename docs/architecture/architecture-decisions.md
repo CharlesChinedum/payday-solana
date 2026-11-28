@@ -49,3 +49,13 @@ Anchor `emit!` writes to program logs, which RPC truncates. `emit_cpi!` records 
 | `refund_cancelled_tranche` | allowed | allowed | allowed |
 
 No emergency settlement freeze is implemented (brief §7.1).
+
+## ADR-0009 Devnet settlement mint: Circle devnet USDC — Accepted
+
+Decided by the project owner on 28 November 2026.
+
+- Mint: `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`. Checked on Devnet the same day: owned by the classic SPL Token program, 6 decimals, initialised.
+- `initialize_platform` on Devnet pins this mint. It cannot be changed afterwards.
+- Funding comes from Circle's faucet (faucet.circle.com), which gives small amounts per request. Demo tranches are sized to fit. There is no in-app faucet.
+- Local and LiteSVM tests create their own 6-decimal mint. The program checks against whatever `PlatformConfig.usdc_mint` holds, never against a hard-coded address.
+- The mint has a freeze authority held by Circle, as mainnet USDC does. The issuer can freeze the vault or an employee's token account. The program cannot prevent this, so it is recorded as an issuer risk in the threat model.
