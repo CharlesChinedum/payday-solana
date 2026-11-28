@@ -1,0 +1,51 @@
+# Architecture decisions
+
+Fixed decisions from the brief (§5) are not repeated here. This file records decisions made during implementation, and every deviation from the brief, with the reason. Status values: **Accepted**, **Proposed** (not yet relied on), **Superseded**.
+
+## ADR-0001 Toolchain pins — Accepted
+
+- Anchor 0.32.1 (`anchor-lang`, `anchor-spl`).
+- Agave / Solana CLI 2.3.13 for `cargo build-sbf` (platform-tools v1.48). The machine's active 2.1.21 cannot build current crates. `scripts/env.sh` puts 2.3.13 first on `PATH` without changing the global release.
+- SPL Token (classic) only. Token-2022 is out of scope (brief §5).
+- Node 24, pnpm 11, TypeScript strict.
+
+## ADR-0002 Monorepo layout — Accepted
+
+The brief's layout (§6) with pnpm and Cargo workspaces. `apps/sponsor` is a separate deployable, so the fee-payer key never shares a process with the API.
+
+## ADR-0003 Integer money everywhere — Accepted
+
+On-chain amounts are `u64` base units (6 decimals), with `u128` intermediates and checked arithmetic. TypeScript uses `bigint`. The database uses `Decimal(20,0)` or `BigInt` base units. A JavaScript `number` is never used for money.
+
+## ADR-0004 Organisation PDA seeded by an immutable creator — Accepted (deviation)
+
+**Brief:** `["organization", authority, organization_id]`.
+
+**Problem:** the brief also requires `transfer_organization_authority`. If `authority` is a seed, then after a transfer the PDA no longer matches `["organization", new_authority, id]`. Every instruction that re-derives it with `seeds = [.., organization.authority, ..]` would fail.
+
+**Decision:** add `creator: Pubkey`, set once at creation and never changed, and seed with it: `["organization", creator, organization_id]`. `authority` stays the mutable owner and is checked with `has_one = authority`. At creation `creator == authority`, so the derivation clients use for a new organisation is exactly the brief's.
+
+## ADR-0005 Vesting under cancellation — Accepted
+
+`V(t) = vest(A, S, E, min(t, effective_end))`, where `effective_end = min(E, tranche.cancelled_at?, stream.cancelled_at?)`. The original `(S, E)` sets the rate. Cancelling freezes accrual and never re-scales it. So `V` is monotonic and identical to the uncancelled schedule up to the cancellation instant. This is what "a cancellation must never erase compensation already earned" (brief §8.3) requires.
+
+## ADR-0006 Events via `emit_cpi!` — Proposed
+
+Anchor `emit!` writes to program logs, which RPC truncates. `emit_cpi!` records the event as self-CPI instruction data in the transaction's inner instructions, which are not truncated. The cost is one extra account (`event_authority`) plus the program account, and a little compute, on each emitting instruction. The indexer decodes inner instructions. It is confirmed when the first emitting instruction lands (Phase 1).
+
+## ADR-0007 IDs are sequenced on-chain — Accepted
+
+`stream_id = organization.next_stream_id` and `tranche_index = stream.next_tranche_index` at the time of the instruction. The PDA `init` constraint makes duplicates impossible. Two transactions in flight that target the same next ID cannot both land: one fails and is retried. `organization_id` is chosen by the client. Uniqueness per creator comes from the PDA.
+
+## ADR-0008 Pause and deactivation scope — Accepted
+
+| Action | Platform paused | Organisation inactive | Stream cancelled |
+|---|---|---|---|
+| `create_organization` | blocked | — | — |
+| `create_stream` | blocked | blocked | — |
+| `fund_tranche` | blocked | blocked | blocked |
+| `withdraw` | allowed | allowed | allowed (earned only) |
+| `cancel_stream` / `cancel_tranche` | allowed | allowed | — |
+| `refund_cancelled_tranche` | allowed | allowed | allowed |
+
+No emergency settlement freeze is implemented (brief §7.1).
