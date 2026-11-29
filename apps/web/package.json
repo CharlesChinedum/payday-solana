@@ -14,10 +14,16 @@
     "@payday/config": "workspace:*",
     "@payday/sdk": "workspace:*",
     "@payday/validation": "workspace:*",
+    "@solana/kit": "catalog:",
+    "@solana/react": "8.6.0",
+    "@tanstack/react-query": "5.108.4",
+    "@wallet-standard/react": "1.0.3",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "zod": "catalog:"
+    "swr": "2.5.1",
+    "zod": "catalog:",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
