@@ -404,3 +404,58 @@ pub fn transfer_organization_authority_ix(
         payday::instruction::TransferOrganizationAuthority {},
     )
 }
+
+pub fn stream_pda(organization: &Pubkey, stream_id: u64) -> Pubkey {
+    Pubkey::find_program_address(
+        &[STREAM_SEED, organization.as_ref(), &stream_id.to_le_bytes()],
+        &payday::ID,
+    )
+    .0
+}
+
+pub fn create_stream_ix(
+    authority: &Pubkey,
+    organization: Pubkey,
+    stream: Pubkey,
+    employee: Pubkey,
+) -> Instruction {
+    ix(
+        payday::accounts::CreateStream {
+            authority: *authority,
+            platform_config: platform_config_pda(),
+            organization,
+            stream,
+            system_program: anchor_lang::system_program::ID,
+            event_authority: event_authority(),
+            program: payday::ID,
+        },
+        payday::instruction::CreateStream { employee },
+    )
+}
+
+impl Env {
+    /// Creates the organisation's next stream for `employee` and returns its address.
+    pub fn create_stream(
+        &mut self,
+        employer: &Keypair,
+        organization: Pubkey,
+        employee: Pubkey,
+    ) -> Pubkey {
+        let id = self.account::<Organization>(&organization).next_stream_id;
+        let stream = stream_pda(&organization, id);
+        let ix = create_stream_ix(&employer.pubkey(), organization, stream, employee);
+        self.send(&[ix], &[employer]).expect("create_stream");
+        stream
+    }
+
+    /// Overwrites a program account's data, keeping its owner and lamports. For states that are
+    /// unreachable in a test's lifetime, such as a counter at `u64::MAX`.
+    pub fn write_account<T: AccountSerialize>(&mut self, address: &Pubkey, value: &T) {
+        let mut account = self.svm.get_account(address).expect("account exists");
+        let mut data = Vec::with_capacity(account.data.len());
+        value.try_serialize(&mut data).unwrap();
+        data.resize(account.data.len(), 0);
+        account.data = data;
+        self.svm.set_account(*address, account).unwrap();
+    }
+}

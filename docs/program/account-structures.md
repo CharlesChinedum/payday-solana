@@ -19,4 +19,4 @@ Every account is an Anchor account with an 8-byte discriminator, sized with `Ini
 
 ## Outstanding balances
 
-Per tranche: `O = amount − withdrawn − refunded`. Per organisation: `total_funded − total_withdrawn − total_refunded`, which must never exceed the vault balance. The full model is in `accounting-model.md` (Phase 2).
+Per tranche: `O = amount − withdrawn − refunded`. Per organisation: `total_funded − total_withdrawn − total_refunded`, which must never exceed the vault balance. The full model is in [accounting-model.md](accounting-model.md).

@@ -20,7 +20,7 @@ The brief lists the mint and token program as arguments. They are passed as acco
 
 ### `set_pause(paused: bool)`
 
-Platform authority only (`Unauthorized`). Blocks `create_organization`, and from Phase 2 also `create_stream` and `fund_tranche`. Never blocks withdrawals, cancellations, refunds, status changes or transfers (ADR-0008). Event: `PlatformPauseChanged`. Tests: `tests/platform.rs`.
+Platform authority only (`Unauthorized`). Blocks `create_organization` and `create_stream`, and from Phase 3 `fund_tranche`. Never blocks withdrawals, cancellations, refunds, status changes or transfers (ADR-0008). Event: `PlatformPauseChanged`. Tests: `tests/platform.rs`.
 
 ### `create_organization(organization_id: u64)`
 
@@ -38,17 +38,35 @@ Event: `OrganizationCreated`. Tests: `tests/organization.rs`.
 
 ### `update_organization_status(active: bool)`
 
-The current authority (`has_one`, `Unauthorized`). The PDA is re-derived from `creator`. Not paused-gated. Deactivation blocks new streams and funding from Phase 2. It never blocks withdrawals, cancellations or refunds. Event: `OrganizationStatusChanged`. Tests: `tests/organization_governance.rs`.
+The current authority (`has_one`, `Unauthorized`). The PDA is re-derived from `creator`. Not paused-gated. Deactivation blocks new streams, and from Phase 3 funding. It never blocks withdrawals, cancellations or refunds. Event: `OrganizationStatusChanged`. Tests: `tests/organization_governance.rs`.
 
 ### `transfer_organization_authority()`
 
 The current `authority` and the `new_authority` both sign (ADR-0010). `creator`, and therefore the organisation's address, never changes (ADR-0004). Not paused-gated. Event: `OrganizationAuthorityTransferred`. Tests: `tests/organization_governance.rs`.
 
+## Implemented (Phase 2)
+
+### `create_stream(employee: Pubkey)`
+
+Opens one compensation relationship. The stream ID is `organization.next_stream_id`, which then increases by one (ADR-0007).
+
+| Account | Constraint |
+|---|---|
+| `authority` (signer, payer) | `organization.authority` (`has_one`, `Unauthorized`) |
+| `platform_config` | Not paused (`PlatformPaused`) |
+| `organization` | Re-derived from `creator`. Active (`OrganizationInactive`) |
+| `stream` | `init`, seeds `["stream", organization, next_stream_id LE]`. Any other address fails with `ConstraintSeeds` |
+
+`employee` is an argument, as in the brief. It cannot be the default key or one of Payday's own accounts (the organisation, its vault, the vault authority, the platform config), because none of those can ever sign a withdrawal (`InvalidEmployee`). Any other key is accepted, including the organisation's own authority and PDAs of other programs such as a multisig vault. Two transactions racing for the same ID cannot both land: the loser fails and is retried with the next ID. Event: `StreamCreated`. Tests: `tests/stream.rs`.
+
+### Schedule validation (used by `fund_tranche`)
+
+Phase 2 adds the rules a tranche must satisfy, in `utils/schedule.rs`, ahead of `fund_tranche` itself. The brief requires funding and tranche creation to be one atomic instruction, so no tranche can exist before Phase 3. The rules are in [accounting-model.md §4](accounting-model.md#4-tranche-schedule-rules-adr-0012).
+
 ## Planned
 
 | Phase | Instructions |
 |---|---|
-| 2 | `create_stream`, plus the vesting and accounting utilities |
 | 3 | `fund_tranche` |
 | 4 | `withdraw` (`withdraw_batch` only if bounded and safe) |
 | 5 | `cancel_stream`, `cancel_tranche`, `refund_cancelled_tranche` |
