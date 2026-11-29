@@ -1,0 +1,176 @@
+[
+  {
+    "name": "before start",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1767225599",
+    "vested": "0"
+  },
+  {
+    "name": "at start",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1767225600",
+    "vested": "0"
+  },
+  {
+    "name": "one second in",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1767225601",
+    "vested": "1157"
+  },
+  {
+    "name": "halfway",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1768521600",
+    "vested": "1500000000"
+  },
+  {
+    "name": "one second before end",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1769817599",
+    "vested": "2999998842"
+  },
+  {
+    "name": "at end",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1769817600",
+    "vested": "3000000000"
+  },
+  {
+    "name": "after end",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1769817601",
+    "vested": "3000000000"
+  },
+  {
+    "name": "one base unit, not yet",
+    "amount": "1",
+    "start": "100",
+    "end": "103",
+    "now": "102",
+    "vested": "0"
+  },
+  {
+    "name": "one base unit, at end",
+    "amount": "1",
+    "start": "100",
+    "end": "103",
+    "now": "103",
+    "vested": "1"
+  },
+  {
+    "name": "rounds down",
+    "amount": "2",
+    "start": "0",
+    "end": "3",
+    "now": "2",
+    "vested": "1"
+  },
+  {
+    "name": "odd amount over a week",
+    "amount": "1234567",
+    "start": "1767225600",
+    "end": "1767830400",
+    "now": "1767484817",
+    "vested": "529134"
+  },
+  {
+    "name": "u64 max halfway",
+    "amount": "18446744073709551615",
+    "start": "1",
+    "end": "3",
+    "now": "2",
+    "vested": "9223372036854775807"
+  },
+  {
+    "name": "widest schedule, middle",
+    "amount": "18446744073709551615",
+    "start": "-9223372036854775808",
+    "end": "9223372036854775807",
+    "now": "0",
+    "vested": "9223372036854775808"
+  },
+  {
+    "name": "widest schedule, one before end",
+    "amount": "18446744073709551615",
+    "start": "-9223372036854775808",
+    "end": "9223372036854775807",
+    "now": "9223372036854775806",
+    "vested": "18446744073709551614"
+  },
+  {
+    "name": "tranche cancelled halfway, read later",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1769904000",
+    "trancheCancelledAt": "1768521600",
+    "vested": "1500000000"
+  },
+  {
+    "name": "read before the cancel instant",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1767312000",
+    "trancheCancelledAt": "1768521600",
+    "vested": "100000000"
+  },
+  {
+    "name": "stream cancelled before the tranche",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1769817600",
+    "trancheCancelledAt": "1768953600",
+    "streamCancelledAt": "1768089600",
+    "vested": "1000000000"
+  },
+  {
+    "name": "cancelled before start",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1769817600",
+    "trancheCancelledAt": "1767139200",
+    "vested": "0"
+  },
+  {
+    "name": "cancelled after end",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1769817600",
+    "now": "1769904000",
+    "trancheCancelledAt": "1769817601",
+    "vested": "3000000000"
+  },
+  {
+    "name": "empty schedule",
+    "amount": "3000000000",
+    "start": "1767225600",
+    "end": "1767225600",
+    "now": "1767225600",
+    "error": "InvalidDuration"
+  },
+  {
+    "name": "inverted schedule",
+    "amount": "3000000000",
+    "start": "1767225601",
+    "end": "1767225600",
+    "now": "1767225600",
+    "error": "InvalidDuration"
+  }
+]

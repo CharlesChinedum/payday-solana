@@ -23,7 +23,7 @@ V(A, S, E, t) = 0                              if t <= S
               = floor(A * (t - S) / (E - S))   otherwise
 ```
 
-The product is computed in `u128`. `A < 2^64` and `t − S < 2^63`, so it is below `2^127` and cannot overflow. The quotient is at most `A`, so converting back to `u64` cannot fail; the conversion is still checked. Floor division means rounding always favours the unearned side by less than one base unit. That fraction becomes vested later, and all of it is vested at `E`.
+The product is computed in `u128`. `A < 2^64` and `t − S < E − S < 2^64`, so it is below `2^128` and cannot overflow. The quotient is at most `A`, so converting back to `u64` cannot fail; the conversion is still checked. Floor division means rounding always favours the unearned side by less than one base unit. That fraction becomes vested later, and all of it is vested at `E`.
 
 ### Cancellation (ADR-0005)
 
