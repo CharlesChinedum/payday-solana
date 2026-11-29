@@ -26,6 +26,8 @@ Everything here ships to the browser. Never put a secret in a `NEXT_PUBLIC_*` va
 | `USDC_MINT_ADDRESS` | **yes** | — | Settlement mint. Must equal `PlatformConfig.usdc_mint` on-chain. Devnet: `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` (ADR-0009) |
 | `AUTH_SECRET` | **yes** | — | At least 32 characters. Signs sessions |
 | `WEB_ORIGIN` | no | `http://localhost:3000` | Only origin allowed by CORS |
+| `INDEXER_ENABLED` | no | `false` | `true`/`false`/`1`/`0`. Starts the polling indexer that reads program events from `SOLANA_RPC_URL` into the projection tables |
+| `INDEXER_POLL_INTERVAL_MS` | no | `5000` | Delay between polls, 1000 to 600000. Failed polls back off exponentially up to 60 s |
 
 ## Sponsor (`apps/sponsor`, server only)
 

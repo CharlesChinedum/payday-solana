@@ -65,6 +65,22 @@ Updated: 29 November 2026 (Phase 4). A feature is only listed as complete when i
 
 `cancel_stream`, `cancel_tranche` and `refund_cancelled_tranche`. Until they exist, an employer cannot recover unearned funds from the vault.
 
+## Phase 10 (in progress) — backend and indexing
+
+Branch `feature/api-indexer`. Program-side event layouts come from the IDL (`packages/sdk/src/idl/payday.json`); the API keeps a copy in `apps/api/src/indexer/idl-events.ts` that a test compares with the IDL.
+
+| Item | Verified by |
+|---|---|
+| Prisma models and first migration: `organizations`, `streams`, `tranches` (projections), `chain_events` unique on `(signature, instruction_index, event_index)` (B-01), `indexer_cursor`, `employees` labels. Money in `NUMERIC(20,0)` base units | Migration applied with `prisma migrate dev` to PostgreSQL 17 in Docker |
+| Borsh decoder for every `emit_cpi!` event, driven by the IDL layouts | Unit tests on hand-built bytes for `TrancheFunded`, `WithdrawalCompleted` and `OrganizationStatusChanged`; truncated, trailing and invalid-bool data rejected; IDL drift test |
+| Event extraction: inner instructions of the Payday program only, failed transactions skipped, lookup-table keys resolved | Unit tests on synthetic `getTransaction` JSON |
+| Polling indexer (`INDEXER_ENABLED`): signatures from the cursor oldest first, `getTransaction` at `confirmed`, events plus cursor in one DB transaction, exponential backoff on errors | Integration tests against PostgreSQL with a fake RPC: projections, cursor resume, and a redelivered event recorded once and not re-applied (run with `TEST_DATABASE_URL`) |
+| Read-only routes: `GET /organizations/:address`, `/organizations/:address/streams`, `/organizations/:address/events`, `/employees/:wallet/streams`, `/employees/:wallet/events` | e2e tests with a mocked service: address and pagination validation (400), 404, decimal-string serialisation |
+
+Smoke run: the built API started with `INDEXER_ENABLED=true` against the public Devnet RPC and local PostgreSQL; `/health` and the five routes answered, CORS returned `WEB_ORIGIN`, and the public RPC replied 429 so the indexer backed off (10 s, then 20 s). Use a dedicated Devnet RPC for indexing.
+
+Not verified: the indexer against Devnet (the program is not deployed yet), so real `getTransaction` responses have not been decoded. No reconciliation against on-chain accounts yet, no auth, no rate limiting, no payroll runs. The projections are a view, never the authority for balances (B-02).
+
 ## Blocked
 
 None.

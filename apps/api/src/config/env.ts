@@ -1,4 +1,4 @@
-import { loadEnv, solanaClusterSchema } from "@payday/config";
+import { booleanFlagSchema, loadEnv, solanaClusterSchema } from "@payday/config";
 import { solanaAddressSchema } from "@payday/validation";
 import { z } from "zod";
 
@@ -12,6 +12,8 @@ export const apiEnvSchema = z.object({
   USDC_MINT_ADDRESS: solanaAddressSchema,
   AUTH_SECRET: z.string().min(32, "must be at least 32 characters"),
   WEB_ORIGIN: z.url().default("http://localhost:3000"),
+  INDEXER_ENABLED: booleanFlagSchema.default(false),
+  INDEXER_POLL_INTERVAL_MS: z.coerce.number().int().min(1_000).max(600_000).default(5_000),
 });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
