@@ -1,0 +1,34 @@
+{
+  "name": "@payday/validation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zod schemas shared by the web app, API and sponsor",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@payday/sdk": "workspace:*",
+    "@solana/kit": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@payday/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

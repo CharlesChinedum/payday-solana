@@ -1,0 +1,26 @@
+{
+  "name": "payday",
+  "private": true,
+  "description": "Continuous payroll on Solana",
+  "license": "MIT",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm -r --if-present run build",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "lint": "pnpm -r --if-present run lint",
+    "test": "pnpm -r --if-present run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "program:build": "scripts/program.sh build",
+    "program:test": "scripts/program.sh test",
+    "program:lint": "scripts/program.sh lint",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1"
+  }
+}

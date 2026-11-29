@@ -1,0 +1,124 @@
+// Payday application database. A projection of chain state plus application metadata:
+// it is never the source of truth for balances (threat B-02). Money columns are integer base
+// units in NUMERIC(20,0), which holds every u64, never floats. Addresses and signatures are
+// base58 strings.
+//
+// Authoritative on-chain: every column of organizations, streams and tranches, and every
+// chain_events row (each is a decoded program event). Application metadata: employees.label.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Projection of an on-chain Organization account, built from its events.
+model Organization {
+  address         String   @id
+  organizationId  Decimal  @map("organization_id") @db.Decimal(20, 0)
+  creator         String
+  authority       String
+  vault           String
+  active          Boolean  @default(true)
+  totalFunded     Decimal  @default(0) @map("total_funded") @db.Decimal(20, 0)
+  totalWithdrawn  Decimal  @default(0) @map("total_withdrawn") @db.Decimal(20, 0)
+  totalRefunded   Decimal  @default(0) @map("total_refunded") @db.Decimal(20, 0)
+  chainCreatedAt  DateTime @map("chain_created_at")
+  lastEventSlot   BigInt   @map("last_event_slot")
+  indexedAt       DateTime @default(now()) @map("indexed_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([authority])
+  @@map("organizations")
+}
+
+/// Projection of an on-chain Stream account.
+model Stream {
+  address        String    @id
+  organization   String
+  employee       String
+  streamId       Decimal   @map("stream_id") @db.Decimal(20, 0)
+  cancelledAt    DateTime? @map("cancelled_at")
+  chainCreatedAt DateTime  @map("chain_created_at")
+  lastEventSlot  BigInt    @map("last_event_slot")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([organization])
+  @@index([employee])
+  @@map("streams")
+}
+
+/// Projection of an on-chain Tranche account. withdrawn and refunded are the cumulative
+/// totals the program reports in each event, so replaying an event cannot double-count.
+model Tranche {
+  address              String    @id
+  stream               String
+  organization         String
+  employee             String
+  trancheIndex         Decimal   @map("tranche_index") @db.Decimal(20, 0)
+  amount               Decimal   @db.Decimal(20, 0)
+  startTime            DateTime  @map("start_time")
+  endTime              DateTime  @map("end_time")
+  withdrawn            Decimal   @default(0) @db.Decimal(20, 0)
+  refunded             Decimal   @default(0) @db.Decimal(20, 0)
+  vestedAtCancellation Decimal?  @map("vested_at_cancellation") @db.Decimal(20, 0)
+  cancelledAt          DateTime? @map("cancelled_at")
+  fundedAt             DateTime  @map("funded_at")
+  lastEventSlot        BigInt    @map("last_event_slot")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  @@index([stream])
+  @@index([employee])
+  @@map("tranches")
+}
+
+/// One row per decoded program event. The unique key is the idempotency key of threat B-01.
+model ChainEvent {
+  id               BigInt    @id @default(autoincrement())
+  signature        String
+  instructionIndex Int       @map("instruction_index")
+  eventIndex       Int       @map("event_index")
+  slot             BigInt
+  blockTime        DateTime? @map("block_time")
+  name             String
+  organization     String?
+  stream           String?
+  tranche          String?
+  employee         String?
+  /// Decoded fields; u64 and i64 values are decimal strings.
+  data             Json
+  indexedAt        DateTime  @default(now()) @map("indexed_at")
+
+  @@unique([signature, instructionIndex, eventIndex])
+  @@index([organization, slot(sort: Desc)])
+  @@index([employee, slot(sort: Desc)])
+  @@map("chain_events")
+}
+
+/// Where the indexer resumes: the newest program signature it has fully processed.
+model IndexerCursor {
+  id            String   @id
+  lastSignature String?  @map("last_signature")
+  lastSlot      BigInt?  @map("last_slot")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("indexer_cursor")
+}
+
+/// Application metadata: an employer's label for a wallet. Not chain state.
+model Employee {
+  id           String   @id @default(uuid())
+  organization String
+  wallet       String
+  label        String
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@unique([organization, wallet])
+  @@index([wallet])
+  @@map("employees")
+}

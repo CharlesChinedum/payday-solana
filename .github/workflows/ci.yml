@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SOLANA_VERSION: "2.3.13"
+  SBF_TOOLS_VERSION: "v1.54"
+  ANCHOR_VERSION: "0.32.1"
+
+jobs:
+  typescript:
+    name: TypeScript (format, build, typecheck, lint, test)
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_PAYDAY_PROGRAM_ID: 5pgGKjLiJMAmp4LEKfSoHagmEsrxWtC3FqWxmN4pCrAi
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+
+  program:
+    name: Anchor program (fmt, clippy, build, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-all-crates: true
+      - name: Install Solana ${{ env.SOLANA_VERSION }}
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v${SOLANA_VERSION}/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Cache platform-tools
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/solana
+          key: platform-tools-${{ env.SBF_TOOLS_VERSION }}
+      - name: Install Anchor CLI ${{ env.ANCHOR_VERSION }}
+        run: |
+          # anchor-cli links hidapi, which needs libudev headers on Ubuntu runners.
+          sudo apt-get update -qq && sudo apt-get install -y -qq libudev-dev pkg-config
+          if ! anchor --version 2>/dev/null | grep -q "$ANCHOR_VERSION"; then
+            cargo install --git https://github.com/solana-foundation/anchor --tag "v$ANCHOR_VERSION" anchor-cli --locked --force
+          fi
+      - name: Lint
+        run: scripts/program.sh lint
+      - name: Build and test
+        env:
+          SOLANA_RELEASE_BIN: /home/runner/.local/share/solana/install/active_release/bin
+        run: scripts/program.sh test
