@@ -86,9 +86,35 @@ Order inside the handler:
 
 Event: `TrancheFunded`. About 45,000 compute units; a test fails above 60,000, because payroll runs pack several fundings into one transaction. Tests: `tests/funding.rs`.
 
+## Implemented (Phase 4)
+
+### `withdraw(amount: u64)`
+
+The employee withdraws part or all of what they have earned on one tranche.
+
+| Account | Constraint |
+|---|---|
+| `employee` (signer) | `== stream.employee == tranche.employee` (`InvalidEmployee`). Need not pay the fee: any fee payer works, but only the employee's signature authorises the withdrawal |
+| `organization` | Re-derived from `creator`. `organization.vault == vault` (`InvalidTokenAccount`). Its status is not checked |
+| `stream` | Seeds from the organisation, and `has_one` organisation and employee |
+| `tranche` | Seeds `["tranche", stream, tranche_index LE]`, and `has_one` stream, organisation and employee |
+| `vault_authority` | Seeds `["vault_authority", organization]` with the stored bump. Signs the transfer |
+| `destination` | USDC (`InvalidDestination`), owned by the employee (`InvalidDestination`). The vault is never a valid destination |
+| `usdc_mint`, `token_program` | As pinned in `platform_config` |
+
+Handler steps:
+1. Require `amount > 0` (`InvalidAmount`).
+2. Require `amount ≤ C(now)` (`InsufficientVestedBalance`), with vesting frozen at the effective end (ADR-0005).
+3. `transfer_checked` from the vault, signed by the vault authority.
+4. `tranche.withdrawn += amount` and `organization.total_withdrawn += amount`.
+5. Reload the vault. Check it lost exactly `amount` and still backs every obligation.
+
+Not blocked by the platform pause, organisation deactivation or cancellation (ADR-0008). Event: `WithdrawalCompleted`. About 45,000 compute units. Tests: `tests/withdrawal.rs`.
+
+There is no `withdraw_batch` (ADR-0013). Several `withdraw` instructions in one transaction do the same job, atomically.
+
 ## Planned
 
 | Phase | Instructions |
 |---|---|
-| 4 | `withdraw` (`withdraw_batch` only if bounded and safe) |
 | 5 | `cancel_stream`, `cancel_tranche`, `refund_cancelled_tranche` |

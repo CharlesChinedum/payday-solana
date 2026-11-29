@@ -78,3 +78,7 @@ Brief §8.2 requires "valid duration" and "valid timestamp boundaries" without n
 - `S > 0`, so `0` is never a real start time.
 
 These are `#[constant]`s in the program, so they appear in the IDL and the SDK reads them from there instead of copying them. Changing them is a program upgrade and does not affect tranches already funded.
+
+## ADR-0013 No `withdraw_batch` instruction — Accepted
+
+Brief §9 makes `withdraw_batch` optional and says to defer it unless it is safely achievable. Several `withdraw` instructions in one transaction already give a bounded, atomic batch. They are bounded by Solana's transaction size and compute limits rather than by new program code, and there is no extra on-chain loop or account list to validate. `several_withdrawals_in_one_transaction_are_atomic` proves that one failing withdrawal reverts the others. The sponsor allowlist (threat S-01) therefore admits one or more `withdraw` instructions, and nothing else from Payday.

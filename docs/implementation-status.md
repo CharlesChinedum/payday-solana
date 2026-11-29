@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated: 29 November 2026 (Phase 3). A feature is only listed as complete when it has been tested against the real program or service it depends on.
+Updated: 29 November 2026 (Phase 4). A feature is only listed as complete when it has been tested against the real program or service it depends on.
 
 ## Completed — Phase 0 (repository and developer experience)
 
@@ -53,9 +53,17 @@ Updated: 29 November 2026 (Phase 3). A feature is only listed as complete when i
 
 `cancel_stream` does not exist until Phase 5, so the cancelled-stream test sets `cancelled_at` directly on the account.
 
-## Next — Phase 4 (employee withdrawals)
+## Completed — Phase 4 (employee withdrawals, program side)
 
-`withdraw(amount)` signed by the employee, with claimable balance from `TrancheBalances`, destination owner and mint checks, and vault backing after the transfer. Partial and full withdrawals, and withdrawals while paused or inactive.
+| Item | Branch | Verified by |
+|---|---|---|
+| `withdraw`, signed by the employee; no `withdraw_batch` (ADR-0013) | `feature/withdraw` | 12 LiteSVM tests (listed in the commit message), including a sponsor paying the fee while the employee signs, and an unsigned sponsor-only attempt being rejected. Mutation-checked: claimable check, destination owner check, stream cancellation input |
+
+85 program tests in total (`pnpm program:test`). rustfmt and clippy `-D warnings` are clean.
+
+## Next — Phase 5 (cancellation and refunds)
+
+`cancel_stream`, `cancel_tranche` and `refund_cancelled_tranche`. Until they exist, an employer cannot recover unearned funds from the vault.
 
 ## Blocked
 
@@ -67,7 +75,7 @@ None. The remote is [CharlesChinedum/payday-solana](https://github.com/CharlesCh
 
 ## Outstanding tests
 
-Withdrawals, cancellations and refunds (Phases 4–5). An end-to-end run on Devnet. API and Postgres integration against a real database (the Docker daemon is not running on the dev machine).
+Cancellations and refunds (Phase 5). An end-to-end run on Devnet. API and Postgres integration against a real database (the Docker daemon is not running on the dev machine).
 
 ## Known issues
 
@@ -76,4 +84,4 @@ Withdrawals, cancellations and refunds (Phases 4–5). An end-to-end run on Devn
 
 ## Security limitations
 
-Only `fund_tranche` moves funds, and only into a vault that the program alone can sign for. Nothing can take funds out of a vault until Phase 4. The program upgrade authority is a single key (threat T-25). The sponsor has no sponsorship route and holds no key.
+`fund_tranche` moves funds into a vault that only the program can sign for. `withdraw` moves earned funds out, to the employee only. **Cancellation and refunds (Phase 5) are not implemented, so unearned funds cannot yet be recovered by the employer.** The program upgrade authority is a single key (threat T-25). The sponsor has no sponsorship route and holds no key.
