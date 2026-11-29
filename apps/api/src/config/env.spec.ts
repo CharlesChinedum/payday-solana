@@ -16,7 +16,16 @@ describe("loadApiEnv", () => {
       PORT: 4000,
       NODE_ENV: "development",
       SOLANA_NETWORK: "devnet",
+      INDEXER_ENABLED: false,
+      INDEXER_POLL_INTERVAL_MS: 5000,
     });
+  });
+
+  it("parses the indexer flag strictly", () => {
+    expect(loadApiEnv({ ...valid, INDEXER_ENABLED: "true" }).INDEXER_ENABLED).toBe(true);
+    expect(loadApiEnv({ ...valid, INDEXER_ENABLED: "0" }).INDEXER_ENABLED).toBe(false);
+    expect(() => loadApiEnv({ ...valid, INDEXER_ENABLED: "yes" })).toThrow(EnvError);
+    expect(() => loadApiEnv({ ...valid, INDEXER_POLL_INTERVAL_MS: "10" })).toThrow(EnvError);
   });
 
   it("rejects a non-Postgres database URL, a short secret and a bad mint", () => {
