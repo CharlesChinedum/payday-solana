@@ -149,6 +149,9 @@ export class IndexerService implements OnApplicationBootstrap, OnModuleDestroy {
     signature: string,
     slot: bigint,
   ): Promise<void> {
+    // A late redelivery of an older transaction must not move the cursor backwards.
+    const current = await db.indexerCursor.findUnique({ where: { id: this.cursorId } });
+    if (current?.lastSlot != null && current.lastSlot > slot) return;
     await db.indexerCursor.upsert({
       where: { id: this.cursorId },
       create: { id: this.cursorId, lastSignature: signature, lastSlot: slot },

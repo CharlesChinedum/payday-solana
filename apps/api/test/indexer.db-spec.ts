@@ -23,7 +23,8 @@ const url = process.env.TEST_DATABASE_URL;
 
 describe.skipIf(!url)("indexer against PostgreSQL", () => {
   const env = loadApiEnv({
-    DATABASE_URL: url,
+    // The describe body runs even when skipped, so the env must parse without a database.
+    DATABASE_URL: url ?? "postgresql://localhost/unused",
     SOLANA_NETWORK: "devnet",
     SOLANA_RPC_URL: "http://127.0.0.1:1",
     PAYDAY_PROGRAM_ID: PROGRAM_ID,
@@ -107,6 +108,8 @@ describe.skipIf(!url)("indexer against PostgreSQL", () => {
     expect(await indexer.processTransaction("sig-2", transaction("sig-2"))).toBe(0);
 
     expect(await prisma.chainEvent.count({ where: { signature: "sig-2" } })).toBe(1);
+    const cursor = await prisma.indexerCursor.findFirst();
+    expect(cursor?.lastSignature).toBe("sig-3");
     expect(await prisma.chainEvent.count()).toBe(5);
     const tranche = await prisma.tranche.findUnique({ where: { address: TRANCHE } });
     expect(tranche?.withdrawn.toFixed(0)).toBe("1500000");
