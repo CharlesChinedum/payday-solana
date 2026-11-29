@@ -6,6 +6,8 @@ Organisations fund compensation streams in USDC. Employees watch their earnings 
 
 > Live app: https://payday-solana.vercel.app (Devnet; use Phantom or Solflare set to Devnet).
 >
+> Demo video: https://youtu.be/jbx49Inap5g
+>
 > Status: live on Devnet (program `5pgGKjLiJMAmp4LEKfSoHagmEsrxWtC3FqWxmN4pCrAi`, Circle devnet USDC). Employers fund streams and employees withdraw earned pay in the web app. Cancellation and refunds (Phase 5) and fee sponsorship (Phase 11) are not built yet. Demo steps are in [docs/deployment/devnet.md](docs/deployment/devnet.md). Full status is in [docs/implementation-status.md](docs/implementation-status.md).
 
 ## Layout
