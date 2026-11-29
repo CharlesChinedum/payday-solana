@@ -25,5 +25,8 @@
     "eslint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@solana/kit": "catalog:"
   }
 }
