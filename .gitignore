@@ -35,3 +35,7 @@ id.json
 
 # Agent worktrees
 .claude/worktrees/
+
+# Vercel
+.vercel
+.env*
