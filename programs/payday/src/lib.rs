@@ -55,4 +55,8 @@ pub mod payday {
     ) -> Result<()> {
         handle_fund_tranche(ctx, amount, start_time, end_time)
     }
+
+    pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
+        handle_withdraw(ctx, amount)
+    }
 }
