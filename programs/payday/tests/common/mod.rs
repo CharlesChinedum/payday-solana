@@ -459,3 +459,98 @@ impl Env {
         self.svm.set_account(*address, account).unwrap();
     }
 }
+
+pub const MONTH: i64 = 30 * 86_400;
+pub const TOKEN_2022: Pubkey = pubkey!("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
+
+pub fn tranche_pda(stream: &Pubkey, tranche_index: u64) -> Pubkey {
+    Pubkey::find_program_address(
+        &[TRANCHE_SEED, stream.as_ref(), &tranche_index.to_le_bytes()],
+        &payday::ID,
+    )
+    .0
+}
+
+/// Accounts for funding `stream`'s tranche at `tranche_index` from `source`, with the vault and
+/// mint the organisation was created with. Tests mutate fields to substitute accounts.
+pub fn fund_tranche_accounts(
+    authority: &Pubkey,
+    organization: Pubkey,
+    stream: Pubkey,
+    tranche_index: u64,
+    source: Pubkey,
+    mint: Pubkey,
+) -> payday::accounts::FundTranche {
+    payday::accounts::FundTranche {
+        authority: *authority,
+        platform_config: platform_config_pda(),
+        organization,
+        stream,
+        tranche: tranche_pda(&stream, tranche_index),
+        source,
+        vault: vault_address(&organization, &mint),
+        usdc_mint: mint,
+        token_program: spl_token::ID,
+        system_program: anchor_lang::system_program::ID,
+        event_authority: event_authority(),
+        program: payday::ID,
+    }
+}
+
+pub fn fund_tranche_data(
+    amount: u64,
+    start_time: i64,
+    end_time: i64,
+) -> payday::instruction::FundTranche {
+    payday::instruction::FundTranche {
+        amount,
+        start_time,
+        end_time,
+    }
+}
+
+/// An organisation with one stream, an employer holding `balance` USDC, and the addresses a
+/// funding test needs.
+pub struct Funded {
+    pub employer: Keypair,
+    pub organization: Pubkey,
+    pub stream: Pubkey,
+    pub employee: Keypair,
+    pub source: Pubkey,
+    pub vault: Pubkey,
+}
+
+impl Env {
+    pub fn payroll(&mut self, balance: u64) -> Funded {
+        let (employer, organization) = self.create_organization(1);
+        let employee = Keypair::new();
+        let stream = self.create_stream(&employer, organization, employee.pubkey());
+        let source = self.mint_to(self.usdc_mint, &employer.pubkey(), balance);
+        Funded {
+            vault: vault_address(&organization, &self.usdc_mint),
+            employer,
+            organization,
+            stream,
+            employee,
+            source,
+        }
+    }
+
+    /// Funds the stream's next tranche and returns its address.
+    pub fn fund_tranche(&mut self, f: &Funded, amount: u64, start: i64, end: i64) -> TxResult {
+        let index = self.account::<Stream>(&f.stream).next_tranche_index;
+        let accounts = fund_tranche_accounts(
+            &f.employer.pubkey(),
+            f.organization,
+            f.stream,
+            index,
+            f.source,
+            self.usdc_mint,
+        );
+        let employer = f.employer.insecure_clone();
+        self.send(
+            &[ix(accounts, fund_tranche_data(amount, start, end))],
+            &[&employer],
+        )
+    }
+}

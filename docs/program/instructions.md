@@ -20,7 +20,7 @@ The brief lists the mint and token program as arguments. They are passed as acco
 
 ### `set_pause(paused: bool)`
 
-Platform authority only (`Unauthorized`). Blocks `create_organization` and `create_stream`, and from Phase 3 `fund_tranche`. Never blocks withdrawals, cancellations, refunds, status changes or transfers (ADR-0008). Event: `PlatformPauseChanged`. Tests: `tests/platform.rs`.
+Platform authority only (`Unauthorized`). Blocks `create_organization`, `create_stream` and `fund_tranche`. Never blocks withdrawals, cancellations, refunds, status changes or transfers (ADR-0008). Event: `PlatformPauseChanged`. Tests: `tests/platform.rs`.
 
 ### `create_organization(organization_id: u64)`
 
@@ -38,7 +38,7 @@ Event: `OrganizationCreated`. Tests: `tests/organization.rs`.
 
 ### `update_organization_status(active: bool)`
 
-The current authority (`has_one`, `Unauthorized`). The PDA is re-derived from `creator`. Not paused-gated. Deactivation blocks new streams, and from Phase 3 funding. It never blocks withdrawals, cancellations or refunds. Event: `OrganizationStatusChanged`. Tests: `tests/organization_governance.rs`.
+The current authority (`has_one`, `Unauthorized`). The PDA is re-derived from `creator`. Not paused-gated. Deactivation blocks new streams and funding. It never blocks withdrawals, cancellations or refunds. Event: `OrganizationStatusChanged`. Tests: `tests/organization_governance.rs`.
 
 ### `transfer_organization_authority()`
 
@@ -59,14 +59,36 @@ Opens one compensation relationship. The stream ID is `organization.next_stream_
 
 `employee` is an argument, as in the brief. It cannot be the default key or one of Payday's own accounts (the organisation, its vault, the vault authority, the platform config), because none of those can ever sign a withdrawal (`InvalidEmployee`). Any other key is accepted, including the organisation's own authority and PDAs of other programs such as a multisig vault. Two transactions racing for the same ID cannot both land: the loser fails and is retried with the next ID. Event: `StreamCreated`. Tests: `tests/stream.rs`.
 
-### Schedule validation (used by `fund_tranche`)
+## Implemented (Phase 3)
 
-Phase 2 adds the rules a tranche must satisfy, in `utils/schedule.rs`, ahead of `fund_tranche` itself. The brief requires funding and tranche creation to be one atomic instruction, so no tranche can exist before Phase 3. The rules are in [accounting-model.md §4](accounting-model.md#4-tranche-schedule-rules-adr-0012).
+### `fund_tranche(amount: u64, start_time: i64, end_time: i64)`
+
+Moves `amount` USDC into the organisation vault and creates the stream's next tranche in the same instruction. If any step fails, nothing changes: no transfer without a tranche, and no tranche without a transfer.
+
+| Account | Constraint |
+|---|---|
+| `authority` (signer, payer) | `organization.authority` (`Unauthorized`) |
+| `platform_config` | Not paused (`PlatformPaused`) |
+| `organization` | Re-derived from `creator`. Active (`OrganizationInactive`). `organization.vault == vault` (`InvalidTokenAccount`) |
+| `stream` | Seeds `["stream", organization, stream_id LE]` and `has_one = organization`. A stream of another organisation fails with `ConstraintSeeds` |
+| `tranche` | `init`, seeds `["tranche", stream, next_tranche_index LE]`. A second funding of the same index fails as "already in use" (threat T-07) |
+| `source` | Holds `usdc_mint` (`InvalidMint`). Owned by `authority` itself, not merely delegated (`InvalidTokenAccount`). This also rules out the vault as its own source |
+| `vault` | Holds `usdc_mint` (`InvalidMint`) |
+| `usdc_mint` | `== platform_config.usdc_mint` (`InvalidMint`) |
+| `token_program` | SPL Token, `== platform_config.token_program`. Token-2022 fails with `InvalidProgramId` |
+
+Order inside the handler:
+1. The schedule rules ([accounting-model.md §4](accounting-model.md#4-tranche-schedule-rules-adr-0012)): stream not cancelled, amount, times, duration, start window, no overlap.
+2. `source.amount ≥ amount` (`InsufficientFunds`).
+3. `transfer_checked` with the mint's decimals.
+4. Write the tranche, then `stream.next_tranche_index += 1`, `stream.last_tranche_end_time = end_time`, and `organization.total_funded += amount` (overflow is `ArithmeticOverflow`).
+5. Reload the vault. Check it received exactly `amount` (`AccountingInvariantViolation`) and still backs every obligation (`InsufficientVaultBacking`).
+
+Event: `TrancheFunded`. About 45,000 compute units; a test fails above 60,000, because payroll runs pack several fundings into one transaction. Tests: `tests/funding.rs`.
 
 ## Planned
 
 | Phase | Instructions |
 |---|---|
-| 3 | `fund_tranche` |
 | 4 | `withdraw` (`withdraw_batch` only if bounded and safe) |
 | 5 | `cancel_stream`, `cancel_tranche`, `refund_cancelled_tranche` |

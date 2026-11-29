@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated: 29 November 2026 (Phase 2). A feature is only listed as complete when it has been tested against the real program or service it depends on.
+Updated: 29 November 2026 (Phase 3). A feature is only listed as complete when it has been tested against the real program or service it depends on.
 
 ## Completed — Phase 0 (repository and developer experience)
 
@@ -43,9 +43,19 @@ Updated: 29 November 2026 (Phase 2). A feature is only listed as complete when i
 
 **Deviation from the Phase 2 deliverable.** The brief's deliverable says an organisation can create "sequential tranches". The brief also requires funding and tranche creation to be one atomic instruction, so tranches only come into existence with `fund_tranche` in Phase 3. Phase 2 delivers the sequencing and schedule rules as tested code that `fund_tranche` will call.
 
-## Next — Phase 3 (payroll funding)
+## Completed — Phase 3 (payroll funding, program side)
 
-`fund_tranche` with `transfer_checked`, using `validate_tranche_schedule`, `add` and `require_vault_backing`. Tests for successful and failed funding, wrong mint, wrong token program, wrong source and vault, and double funding.
+| Item | Branch | Verified by |
+|---|---|---|
+| `fund_tranche`: `transfer_checked` into the vault, tranche creation and accounting in one instruction | `feature/fund-tranche` | 15 LiteSVM tests: success with exact balances, fields and event; back-to-back tranches; overlap; double funding; out-of-sequence tranche; another organisation's stream; non-owner; paused, inactive and cancelled; each schedule rule; insufficient funds; foreign mint and foreign-mint source; Token-2022 and arbitrary token programs; someone else's account and the vault as source; three wrong vaults; `total_funded` overflow rolled back; backing with several streams and a direct donation. Every failure case checks that no balance or account changed. Mutation-checked: the vault check, the schedule check, the `last_tranche_end_time` update, the source-owner check and the `total_funded` update each fail tests when removed |
+
+73 program tests in total: 27 unit and property tests and 46 LiteSVM integration tests (`pnpm program:test`). rustfmt and clippy `-D warnings` are clean.
+
+`cancel_stream` does not exist until Phase 5, so the cancelled-stream test sets `cancelled_at` directly on the account.
+
+## Next — Phase 4 (employee withdrawals)
+
+`withdraw(amount)` signed by the employee, with claimable balance from `TrancheBalances`, destination owner and mint checks, and vault backing after the transfer. Partial and full withdrawals, and withdrawals while paused or inactive.
 
 ## Blocked
 
@@ -53,11 +63,11 @@ None.
 
 ## Open decisions (need the owner)
 
-1. **Remote repository**: push this rewrite to `charleschinedum/payday` (which holds the live NEAR version), or to a new repository. Until then CI has not run on GitHub.
+None. The remote is [CharlesChinedum/payday-solana](https://github.com/CharlesChinedum/payday-solana), chosen by the owner on 29 November 2026. `main` holds only the initial commit until `development` is reviewed and merged into it.
 
 ## Outstanding tests
 
-All fund-moving instructions (Phases 3–5). An end-to-end run on Devnet. API and Postgres integration against a real database (the Docker daemon is not running on the dev machine).
+Withdrawals, cancellations and refunds (Phases 4–5). An end-to-end run on Devnet. API and Postgres integration against a real database (the Docker daemon is not running on the dev machine).
 
 ## Known issues
 
@@ -66,4 +76,4 @@ All fund-moving instructions (Phases 3–5). An end-to-end run on Devnet. API an
 
 ## Security limitations
 
-No instruction moves funds yet. The program upgrade authority is a single key (threat T-25). The sponsor has no sponsorship route and holds no key.
+Only `fund_tranche` moves funds, and only into a vault that the program alone can sign for. Nothing can take funds out of a vault until Phase 4. The program upgrade authority is a single key (threat T-25). The sponsor has no sponsorship route and holds no key.

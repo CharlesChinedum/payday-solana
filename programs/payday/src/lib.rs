@@ -46,4 +46,13 @@ pub mod payday {
     pub fn create_stream(ctx: Context<CreateStream>, employee: Pubkey) -> Result<()> {
         handle_create_stream(ctx, employee)
     }
+
+    pub fn fund_tranche(
+        ctx: Context<FundTranche>,
+        amount: u64,
+        start_time: i64,
+        end_time: i64,
+    ) -> Result<()> {
+        handle_fund_tranche(ctx, amount, start_time, end_time)
+    }
 }
