@@ -554,3 +554,53 @@ impl Env {
         )
     }
 }
+
+pub fn withdraw_accounts(
+    employee: &Pubkey,
+    organization: Pubkey,
+    stream: Pubkey,
+    tranche: Pubkey,
+    destination: Pubkey,
+    mint: Pubkey,
+) -> payday::accounts::Withdraw {
+    payday::accounts::Withdraw {
+        employee: *employee,
+        platform_config: platform_config_pda(),
+        organization,
+        stream,
+        tranche,
+        vault_authority: vault_authority_pda(&organization),
+        vault: vault_address(&organization, &mint),
+        destination,
+        usdc_mint: mint,
+        token_program: spl_token::ID,
+        event_authority: event_authority(),
+        program: payday::ID,
+    }
+}
+
+impl Env {
+    /// The employee's USDC ATA, created empty if needed.
+    pub fn employee_account(&mut self, f: &Funded) -> Pubkey {
+        self.mint_to(self.usdc_mint, &f.employee.pubkey(), 0)
+    }
+
+    /// The employee withdraws `amount` from tranche `index` into their ATA, paying their own fee.
+    pub fn withdraw(&mut self, f: &Funded, index: u64, amount: u64) -> TxResult {
+        let destination = self.employee_account(f);
+        let accounts = withdraw_accounts(
+            &f.employee.pubkey(),
+            f.organization,
+            f.stream,
+            tranche_pda(&f.stream, index),
+            destination,
+            self.usdc_mint,
+        );
+        let employee = f.employee.insecure_clone();
+        self.svm.airdrop(&employee.pubkey(), SOL).unwrap();
+        self.send(
+            &[ix(accounts, payday::instruction::Withdraw { amount })],
+            &[&employee],
+        )
+    }
+}
