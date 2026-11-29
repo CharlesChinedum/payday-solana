@@ -67,3 +67,14 @@ Decided by the project owner on 28 November 2026.
 ## ADR-0011 Initialisation gated by the program's upgrade authority — Accepted
 
 `initialize_platform` reads the program's `ProgramData` account and requires the signer to be its `upgrade_authority_address`. Without this, anyone watching the deployment could initialise first and pin a mint of their choice (threat T-19). The `platform_config` PDA makes initialisation one-shot.
+
+## ADR-0012 Tranche schedule bounds — Accepted
+
+Brief §8.2 requires "valid duration" and "valid timestamp boundaries" without numbers. `fund_tranche` enforces:
+
+- **Duration** `E − S` between 60 seconds and 4 years (126,230,400 seconds). The floor stops degenerate schedules. 60 seconds still allows short demo tranches. The ceiling stops a typo (milliseconds instead of seconds, say) from locking funds for centuries.
+- **Start** within 366 days of `now` in either direction. Backdating covers a payroll run that is funded a few days after the period began. Funding ahead covers prepaying a contract. Further out than that is far more likely to be a mistake than an intention.
+- **No overlap**: `S ≥ stream.last_tranche_end_time`, so back-to-back tranches are fine.
+- `S > 0`, so `0` is never a real start time.
+
+These are `#[constant]`s in the program, so they appear in the IDL and the SDK reads them from there instead of copying them. Changing them is a program upgrade and does not affect tranches already funded.
