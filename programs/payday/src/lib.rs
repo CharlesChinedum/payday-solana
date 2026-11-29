@@ -42,4 +42,8 @@ pub mod payday {
     ) -> Result<()> {
         handle_transfer_organization_authority(ctx)
     }
+
+    pub fn create_stream(ctx: Context<CreateStream>, employee: Pubkey) -> Result<()> {
+        handle_create_stream(ctx, employee)
+    }
 }
