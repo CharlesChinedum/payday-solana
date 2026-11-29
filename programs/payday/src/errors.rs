@@ -24,7 +24,7 @@ pub enum PaydayError {
     InvalidAmount,
     #[msg("Tranche duration is invalid")]
     InvalidDuration,
-    #[msg("Timestamp is invalid or overlaps an earlier tranche")]
+    #[msg("Timestamp is invalid or outside the allowed window")]
     InvalidTimestamp,
     #[msg("Amount exceeds the vested, unwithdrawn balance")]
     InsufficientVestedBalance,
@@ -50,4 +50,6 @@ pub enum PaydayError {
     InvalidPda,
     #[msg("Destination token account is invalid")]
     InvalidDestination,
+    #[msg("Tranche starts before the previous tranche in this stream ends")]
+    TrancheOverlap,
 }
