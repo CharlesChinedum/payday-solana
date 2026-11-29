@@ -32,3 +32,6 @@ id.json
 .vscode/*
 !.vscode/extensions.json
 *.log
+
+# Agent worktrees
+.claude/worktrees/
