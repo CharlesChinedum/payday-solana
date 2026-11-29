@@ -61,6 +61,20 @@ Updated: 29 November 2026 (Phase 4). A feature is only listed as complete when i
 
 85 program tests in total (`pnpm program:test`). rustfmt and clippy `-D warnings` are clean.
 
+## Devnet release (Phase 12, partial)
+
+Deployed on 29 November 2026 and confirmed on Devnet:
+
+| | |
+|---|---|
+| Program | `5pgGKjLiJMAmp4LEKfSoHagmEsrxWtC3FqWxmN4pCrAi` (ProgramData `BKAzMjEshbnJdgLi1bkLDvFEG2p8RwCfPUmkUwP1hRKy`, 455,384 bytes, slot 527504674) |
+| Deploy signature | `65uaykKNsBvffcDSGRWeqwhcaJLbdyEG6BeKeJJ44mLKJvYXE7TLpufzTSYSejtSeLvRtFzeK6YKtn7g9xqL1qnf` |
+| PlatformConfig | `FEw2YKb41JX2XAXfHSfJTXvwUNRJYMZaSDpbpavRnFF`, mint Circle devnet USDC |
+| Initialise signature | `255eKat1wqnUN9tesjfmvHJUtdZ94y3Hn7Aw8d7yZ6eCfV5ig68jhUotSSWkqqaSZwmpZhkMedLKCWDmiVQGhMF1` |
+| Upgrade and platform authority | `AHsm3hH5Ti7Y7f4bUshi2vKupyfRCZ8LUgwFKcxp9cyy` |
+
+The web app (Phases 7–9, `feature/web-app`) and the API indexer (Phase 10, `feature/api-indexer`) are merged; see their commit messages for what was tested. **Not yet verified on Devnet:** an end-to-end employer and employee flow through the web app with a real wallet, and the indexer decoding real Devnet transactions. Demo steps are in [deployment/devnet.md](deployment/devnet.md).
+
 ## Next — Phase 5 (cancellation and refunds)
 
 `cancel_stream`, `cancel_tranche` and `refund_cancelled_tranche`. Until they exist, an employer cannot recover unearned funds from the vault.
